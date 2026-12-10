@@ -28,7 +28,8 @@ jobs:
       - name: Preparar
         run: |
           mkdir _site
-          cp -r index.html style.css site.js img fonts .nojekyll _site/
+          cp -r index.html style.css site.js img fonts .nojekyll robots.txt sitemap.xml _site/
+          cp google*.html _site/ 2>/dev/null || true
           V="${GITHUB_SHA::8}"
           sed -i -E "s/(href=\"style\.css)\"/\1?v=$V\"/; s/(src=\"site\.js)\"/\1?v=$V\"/" _site/index.html
       - uses: actions/upload-pages-artifact@v3
