@@ -1,0 +1,38 @@
+name: Publicar web
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Preparar
+        run: |
+          mkdir _site
+          cp -r index.html style.css site.js img fonts .nojekyll _site/
+          V="${GITHUB_SHA::8}"
+          sed -i -E "s/(href=\"style\.css)\"/\1?v=$V\"/; s/(src=\"site\.js)\"/\1?v=$V\"/" _site/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
